@@ -105,8 +105,8 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -273.0
-offset_top = -356.0
+offset_left = -257.0
+offset_top = -334.0
 grow_horizontal = 0
 grow_vertical = 0
 size_flags_horizontal = 8
@@ -227,14 +227,16 @@ custom_background_texture = ExtResource("9_map31")
 layout_mode = 2
 
 [node name="TextureRect" type="TextureRect" parent="ModalUIComponent/VBoxContainer/HBoxContainer/LeftFiller/MarginContainer/PanelContainer/VBoxContainer/CharacterPanel/MarginContainer/VBoxContainer/CenterBlock" unique_id=504306339]
-custom_minimum_size = Vector2(130, 200)
+custom_minimum_size = Vector2(121.005, 200)
 layout_mode = 2
+size_flags_horizontal = 3
 texture = ExtResource("7_map31")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="RightAdditional" type="VBoxContainer" parent="ModalUIComponent/VBoxContainer/HBoxContainer/LeftFiller/MarginContainer/PanelContainer/VBoxContainer/CharacterPanel/MarginContainer/VBoxContainer/CenterBlock" unique_id=441643358]
 layout_mode = 2
+size_flags_horizontal = 8
 
 [node name="slot-add-0" parent="ModalUIComponent/VBoxContainer/HBoxContainer/LeftFiller/MarginContainer/PanelContainer/VBoxContainer/CharacterPanel/MarginContainer/VBoxContainer/CenterBlock/RightAdditional" unique_id=1967740113 instance=ExtResource("6_q8qhs")]
 custom_background_texture = ExtResource("11_8poyu")
