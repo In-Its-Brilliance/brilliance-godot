@@ -3,10 +3,13 @@ Main.bind_key("rotate_left", "shift+r")
 Main.bind_key("rotate_right", "r")
 Main.bind_key("cancel_selection", "q")
 
+local creative_enabled = false
+
 local open_block_menu_label = Main.ui.label("open block menu: " .. Main.get_bind_key("open_item_menu"))
 open_block_menu_label:set_align("right")
 open_block_menu_label:set_position(Vector2.new(1, 0))
 Main.ui.add_child(open_block_menu_label)
+open_block_menu_label:hide()
 
 selected_item = nil
 
@@ -24,6 +27,9 @@ local block_menu_tabs = Main.ui.tabs()
 block_menu_window:add_child(block_menu_tabs)
 
 local function toggle_block_menu()
+    if not creative_enabled then
+        return
+    end
     local was_visible = block_menu_modal:is_visible()
     block_menu_modal:toggle()
     if was_visible then
@@ -53,6 +59,32 @@ block_selection:set_position(Vector3.new(0, 0, 0))
 block_selection:set_rotation_degrees(Vector3.new(0, 0, 0))
 block_selection:set_scale(Vector3.new(1, 1, 1))
 
+Main.register_event("server_script_event", function(event)
+    if event.plugin_slug ~= "world-edit" or event.slug ~= "toggle_creative" then
+        return
+    end
+
+    creative_enabled = not creative_enabled
+    if creative_enabled then
+        open_block_menu_label:show()
+        Main.print("Creative enabled")
+    else
+        open_block_menu_label:hide()
+        local was_visible = block_menu_modal:is_visible()
+        block_menu_modal:hide()
+        block_menu_window:hide()
+        selected_item = nil
+        current_preview_mesh = nil
+        block_preview_anchor:clear_children()
+        block_preview_anchor:hide()
+        block_selection:hide()
+        if was_visible and not Main.ui.is_console_active() then
+            Main.ui.hide_mouse()
+        end
+        Main.print("Creative disabled")
+    end
+end)
+
 for _, category in ipairs(Main.blocks.categories()) do
     local tab = block_menu_tabs:add_tab(category, category)
     local scroll = Main.ui.scroll()
@@ -64,6 +96,9 @@ for _, category in ipairs(Main.blocks.categories()) do
         local icon = Main.blocks.icon(block.id)
         icon:set_hover_text(string.format(block_hover_template, tostring(block.id), tostring(block.slug), tostring(block.content)))
         icon:on("clicked", function(clicked_block_id)
+            if not creative_enabled then
+                return
+            end
             selected_item = BlockDataInfo.new(block.id)
             local mesh = Main.blocks.mesh(block.id)
             mesh:set_preview_color({ r = 0, g = 1, b = 0 }, 0.5)
@@ -83,7 +118,7 @@ end
 block_menu_window:hide()
 
 Main.register_event("look_at_event", function(look_at)
-    if look_at == nil then
+    if not creative_enabled or look_at == nil then
         block_selection:hide()
         block_preview_anchor:hide()
         return
@@ -113,7 +148,7 @@ Main.register_event("look_at_event", function(look_at)
 end)
 
 Main.register_event("player_action_event", function(event)
-    if Main.ui.is_any_modal_active() then
+    if not creative_enabled or Main.ui.is_any_modal_active() then
         return
     end
 
@@ -137,6 +172,9 @@ Main.register_event("player_action_event", function(event)
 end)
 
 Main.register_event("input_action_pressed_event", function(event)
+    if not creative_enabled then
+        return
+    end
     if event.action == "open_item_menu" then
         toggle_block_menu()
     elseif event.action == "escape" then
